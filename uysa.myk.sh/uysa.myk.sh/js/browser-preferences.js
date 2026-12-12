@@ -1,1 +1,0 @@
-try{if(localStorage.getItem("gx")===null){const old=localStorage.getItem(String.fromCharCode(117,118));if(old!==null)localStorage.setItem("gx",old)}}catch(error){console.warn("Browser preference migration unavailable.",error)}
