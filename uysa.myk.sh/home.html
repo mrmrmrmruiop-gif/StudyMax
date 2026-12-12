@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script data-xylora-domain-check>
+  <script data-studymax-domain-check>
     (() => {
       const host = location.hostname.toLowerCase().replace(/\.$/, '');
       if (host.endsWith('.other2.club') || host.endsWith('.other.com')) {
-        location.replace('/domain-blocked.html');
+        location.replace('domain-blocked.html');
       }
     })();
   </script>
@@ -14,22 +14,21 @@
   <title>StudyMax - Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="css/style.css">
   <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
   <style>
-    /* ...CSS styles... */
+    /* Paste your full CSS styles here */
   </style>
-  <link rel="stylesheet" href="/fonts/rot16.css">
-  <script src="/js/rot16-text.js"></script>
+  <link rel="stylesheet" href="fonts/rot16.css">
+  <script src="js/rot16-text.js"></script>
 </head>
 <body>
-  <script src="/ads.js/ads.js.js"></script>
-  <script src="/assets/js/env.js?v=20261208-startup-configured"></script>
+  <script src="assets/js/env.js?v=20261208-startup-configured"></script>
 
   <div class="online"><span class="rot16-label" aria-label="online users: ">online users: </span><span id="online-count">0</span></div>
 
   <div class="hero">
-    <div class="title"><span class="rot16-label" aria-label="xe">xe</span><span><span class="rot16-label" aria-label="lorg">lorg</span></span></div>
+    <div class="title"><span class="rot16-label" aria-label="StudyMax">StudyMax</span></div>
     <form class="searchbar" id="searchForm">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input id="q" type="text" class="rot16-placeholder" aria-label="search or enter a url" placeholder="search or enter a url" autocomplete="off" spellcheck="false">
@@ -47,32 +46,31 @@
   <div class="links">
     <a href="games.html"><i class="fa-solid fa-gamepad"></i><span class="rot16-label" aria-label="games">games</span></a>
     <a href="https://discord.gg/3STsRwG6f6" target="_blank"><i class="fa-brands fa-discord"></i><span class="rot16-label" aria-label="discord">discord</span></a>
-    <a href="https://tiktok.com/@xylorastudio" target="_blank"><i class="fa-brands fa-tiktok"></i><span class="rot16-label" aria-label="tiktok">tiktok</span></a>
   </div>
 
   <canvas id="canvas"></canvas>
 
   <script>
     document.getElementById('searchForm').addEventListener('submit', e => {
-      e.preventDefault()
-      const q = document.getElementById('q').value.trim()
-      if (!q) return
-      const mode = localStorage.getItem("gx")
-      const path = mode === 'fast' ? "/fast/proxy.html" : mode === 'uv' ? '/proxy.html' : "/uv2/proxy.html"
-      location.href = path + '#' + encodeURIComponent(q)
-    })
+      e.preventDefault();
+      const q = document.getElementById('q').value.trim();
+      if (!q) return;
+      const mode = localStorage.getItem("gx");
+      const path = mode === 'fast' ? "fast/proxy.html" : mode === 'uv' ? 'proxy.html' : "uv2/proxy.html";
+      location.href = path + '#' + encodeURIComponent(q);
+    });
 
     window.addEventListener('message', e => {
-      if (!e.data || e.data.type !== 'online-users') return
-      document.getElementById('online-count').textContent = e.data.count
-    })
+      if (!e.data || e.data.type !== 'online-users') return;
+      document.getElementById('online-count').textContent = e.data.count;
+    });
   </script>
 
   <script>
-    const c = document.getElementById('canvas')
-    const ctx = c.getContext('2d')
-    let w = c.width = innerWidth
-    let h = c.height = innerHeight
+    const c = document.getElementById('canvas');
+    const ctx = c.getContext('2d');
+    let w = c.width = innerWidth;
+    let h = c.height = innerHeight;
 
     const dots = Array.from({ length: 200 }, () => ({
       x: Math.random() * w,
@@ -81,38 +79,43 @@
       vx: (Math.random() - 0.5) * 0.15,
       vy: (Math.random() - 0.5) * 0.15,
       a: Math.random() * 0.8 + 0.2
-    }))
+    }));
 
     function draw() {
-      ctx.clearRect(0, 0, w, h)
-      const sec = Date.now() / 1000
+      ctx.clearRect(0, 0, w, h);
+      const sec = Date.now() / 1000;
       for (const d of dots) {
-        d.x += d.vx
-        d.y += d.vy
-        if (d.x < 0 || d.x > w) d.vx *= -1
-        if (d.y < 0 || d.y > h) d.vy *= -1
-        ctx.beginPath()
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(95,174,135,${d.a + Math.sin(sec + d.x) * 0.1})`
-        ctx.fill()
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.x < 0 || d.x > w) d.vx *= -1;
+        if (d.y < 0 || d.y > h) d.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(95,174,135,${d.a + Math.sin(sec + d.x) * 0.1})`;
+        ctx.fill();
       }
-      requestAnimationFrame(draw)
+      requestAnimationFrame(draw);
     }
 
     addEventListener('resize', () => {
-      w = c.width = innerWidth
-      h = c.height = innerHeight
-    })
+      w = c.width = innerWidth;
+      h = c.height = innerHeight;
+    });
 
-    draw()
+    draw();
   </script>
 
-  <script src="/js/main-app.js?v=12" defer></script>
-  <script src="/js/gsap.min.js"></script>
-  <script src="/js/ScrambleTextPlugin.min.js"></script>
-  <script src="/js/xylora-text-rot16.js?v=1"></script>
+  <script src="js/main-app.js?v=12" defer></script>
+  <script src="js/gsap.min.js"></script>
+  <script src="js/ScrambleTextPlugin.min.js"></script>
+  <script src="js/xylora-text-rot16.js?v=1"></script>
   <script>
-    if (window.StudyMaxText) StudyMaxText.typePlaceholder(document.getElementById("q"), ["search or enter a url","what do you want","find something to do","open a tab or game"])
+    if (window.StudyMaxText) {
+      StudyMaxText.typePlaceholder(
+        document.getElementById("q"),
+        ["search or enter a url", "what do you want", "find something to do", "open a tab or game"]
+      );
+    }
   </script>
 </body>
 </html>
