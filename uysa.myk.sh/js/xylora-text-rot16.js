@@ -1,9 +1,9 @@
-/* xylora text animations (gsap)
- * - per-letter reveal for logos / headings
- * - letter hover pop on the logo
- * - scramble-decode for loading text swaps
- * - typewriter search placeholder (home)
- * Requires gsap.min.js + ScrambleTextPlugin.min.js loaded first.
+/* StudyMax text animations (gsap)
+- - per-letter reveal for logos / headings
+- - letter hover pop on the logo
+- - scramble-decode for loading text swaps
+- - typewriter search placeholder (home)
+- Requires gsap.min.js + ScrambleTextPlugin.min.js loaded first.
  */
 (function () {
   if (!window.gsap) return;
@@ -149,7 +149,7 @@
     observeHeadings();
   }
 
-  window.XyloraText = {
+  window.StudyMaxText = {
     split: split, reveal: reveal, hoverPop: hoverPop, scramble: scramble, swap: swap,
     typePlaceholder: typePlaceholder, observeHeadings: observeHeadings, SNAP: SNAP
   };
