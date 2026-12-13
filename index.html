@@ -319,14 +319,14 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Set to e.g. 'http://127.0.0.1:3000' only when testing your local Node server on your computer
-    const EXTERNAL_PROXY_URL = 'http://localhost:8080/';
+    // Set to your locally running proxy origin when testing on your machine, e.g. 'http://127.0.0.1:8080'
+    const EXTERNAL_PROXY_URL = '';
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
     }
 
     function setActiveButton(targetPage) {
@@ -347,20 +347,34 @@
       }
     }
 
+    function buildProxyUrl(targetUrl, query = '') {
+      const base = EXTERNAL_PROXY_URL.replace(/\/+$/, '');
+      const u = new URL(base);
+      if (query) u.searchParams.set('q', query);
+      if (targetUrl) u.searchParams.set('url', targetUrl);
+      return u.toString();
+    }
+
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || data.type !== 'studymax-open-url' || !data.url) return;
       if (!isSafeHttpUrl(data.url)) return;
 
       const parsed = new URL(data.url, window.location.href);
-      browserFrame.src = parsed.href;
       if (parsed.origin === window.location.origin) {
+        browserFrame.src = parsed.href;
         const fileName = parsed.pathname.split('/').pop();
         if (EXISTING_PAGES.has(fileName)) {
           setActiveButton(fileName);
         }
-      } else {
+        return;
+      }
+
+      if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
+        browserFrame.src = buildProxyUrl(parsed.href, data.query || '');
         setActiveButton('proxy');
+      } else {
+        showToast('Set EXTERNAL_PROXY_URL in index.html to route external searches locally.');
       }
     });
 
