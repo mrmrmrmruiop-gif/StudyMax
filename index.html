@@ -15,6 +15,10 @@
   <title>StudyMax</title>
   <link rel="icon" href="data:,">
   <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <!-- Uncomment and adjust paths to match your Ultraviolet or Scramjet files:
+  <script src="/uv/uv.bundle.js" defer></script>
+  <script src="/uv/uv.config.js" defer></script>
+  -->
   <style>
     :root {
       color-scheme: dark;
@@ -389,7 +393,7 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Set to your running proxy/backend origin (e.g. 'http://127.0.0.1:8080' for Ultraviolet/Scramjet) or leave '' for direct tab fallback
+    // Optional fallback proxy URL if Ultraviolet or Scramjet isn't attached on the page
     const EXTERNAL_PROXY_URL = '';
 
     function showToast(msg) {
@@ -417,12 +421,24 @@
       }
     }
 
-    function buildProxyUrl(targetUrl, query = '', engine = 'duckduckgo') {
-      const u = new URL(EXTERNAL_PROXY_URL);
-      if (query) u.searchParams.set('q', query);
-      if (engine) u.searchParams.set('engine', engine);
-      if (targetUrl) u.searchParams.set('url', targetUrl);
-      return u.toString();
+    function resolveProxiedUrl(targetUrl) {
+      if (window.__uv$config && typeof window.__uv$config.encodeUrl === 'function') {
+        const prefix = window.__uv$config.prefix || '/uv/';
+        return new URL(prefix + window.__uv$config.encodeUrl(targetUrl), window.location.origin).toString();
+      }
+
+      if (window.scramjetController && typeof window.scramjetController.encodeUrl === 'function') {
+        const prefix = window.scramjetController.prefix || '/~/sj/';
+        return new URL(prefix + window.scramjetController.encodeUrl(targetUrl), window.location.origin).toString();
+      }
+
+      if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
+        const u = new URL(EXTERNAL_PROXY_URL);
+        u.searchParams.set('url', targetUrl);
+        return u.toString();
+      }
+
+      return null;
     }
 
     window.addEventListener('message', (event) => {
@@ -440,8 +456,9 @@
         return;
       }
 
-      if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
-        browserFrame.src = buildProxyUrl(parsed.href, data.query || '', data.engine || 'duckduckgo');
+      const proxied = resolveProxiedUrl(parsed.href);
+      if (proxied) {
+        browserFrame.src = proxied;
         setActiveButton('proxy');
       } else {
         window.open(parsed.href, '_blank', 'noopener,noreferrer');
@@ -453,11 +470,14 @@
         const page = btn.dataset.page;
 
         if (page === 'proxy') {
-          if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
+          if (window.__uv$config?.prefix) {
+            browserFrame.src = new URL(window.__uv$config.prefix, window.location.origin).toString();
+            setActiveButton(page);
+          } else if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
             browserFrame.src = EXTERNAL_PROXY_URL;
             setActiveButton(page);
           } else {
-            showToast('Set EXTERNAL_PROXY_URL to your Ultraviolet/Scramjet or local server URL.');
+            showToast('Attach Ultraviolet or Scramjet scripts, or set EXTERNAL_PROXY_URL.');
           }
           return;
         }
