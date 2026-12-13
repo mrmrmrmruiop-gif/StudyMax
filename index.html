@@ -319,7 +319,7 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Local testing endpoint on port 8080 (keep empty '' for public GitHub Pages if no proxy is hosted)
+    // Local testing URL on port 8080 (keep '' if no server is running on port 8080)
     const EXTERNAL_PROXY_URL = 'http://127.0.0.1:8080';
 
     function showToast(msg) {
@@ -373,7 +373,7 @@
         browserFrame.src = buildProxyUrl(parsed.href, data.query || '');
         setActiveButton('proxy');
       } else {
-        showToast('EXTERNAL_PROXY_URL is not set.');
+        showToast('Set EXTERNAL_PROXY_URL to a running local server first.');
       }
     });
 
@@ -385,7 +385,6 @@
           if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
             browserFrame.src = EXTERNAL_PROXY_URL;
             setActiveButton(page);
-            showToast('Loading local proxy on http://127.0.0.1:8080...');
           } else {
             showToast('Set EXTERNAL_PROXY_URL to your local server URL when testing locally.');
           }
@@ -413,7 +412,7 @@
           setActiveButton(currentFile);
         }
       } catch (e) {
-        // Cross-origin frame — keep current active state
+        // Cross-origin or proxy frame — keep current active state
       }
     });
   </script>
