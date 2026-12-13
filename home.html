@@ -94,6 +94,11 @@
       border-color: rgba(143, 212, 176, 0.65);
     }
 
+    .searchbar i {
+      color: #8fa89a;
+      font-size: 15px;
+    }
+
     .searchbar input {
       flex: 1;
       min-width: 0;
@@ -199,30 +204,31 @@
   </style>
 </head>
 <body>
-  <div class="online">online users: <span id="online-count">0</span></div>
+  <div class="online"><span class="rot16-label" aria-label="online users: ">online users: </span><span id="online-count">0</span></div>
 
   <div class="hero">
-    <div class="title">StudyMax</div>
+    <div class="title"><span class="rot16-label" aria-label="StudyMax">StudyMax</span></div>
 
     <form class="searchbar" id="searchForm">
-      <input id="q" type="text" aria-label="search or enter a url" placeholder="search or enter a url (e.g. https://example.com or study notes)" autocomplete="off" spellcheck="false">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="q" type="text" class="rot16-placeholder" aria-label="search or enter a url" placeholder="search or enter a url" autocomplete="off" spellcheck="false">
       <button type="submit" aria-label="search">Go</button>
     </form>
 
     <div class="nav">
-      <a class="pill" href="apps.html"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span>apps</span></a>
-      <a class="pill" href="#chat" data-section="chat"><span>chat</span></a>
-      <a class="pill" href="#pulse" data-section="pulse"><span class="home-icon--pulse" aria-hidden="true"></span><span>pulse</span></a>
-      <a class="pill" href="#other" data-section="other" title="other apps"><iconify-icon icon="solar:gamepad-2-linear" aria-hidden="true"></iconify-icon><span>other</span></a>
-      <a class="pill" href="#ai" data-section="ai"><span>ai chat</span></a>
+      <a class="pill" href="apps.html"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="apps">apps</span></a>
+      <a class="pill" href="#chat" data-section="chat"><i class="fa-solid fa-comments"></i><span class="rot16-label" aria-label="chat">chat</span></a>
+      <a class="pill" href="#pulse" data-section="pulse"><span class="home-icon--pulse" aria-hidden="true"></span><span class="rot16-label" aria-label="pulse">pulse</span></a>
+      <a class="pill" href="#other" data-section="other" title="other apps"><iconify-icon icon="solar:gamepad-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="other">other</span></a>
+      <a class="pill" href="#ai" data-section="ai"><i class="fa-solid fa-robot"></i><span class="rot16-label" aria-label="ai chat">ai chat</span></a>
     </div>
 
     <div class="status-msg" id="statusMsg"></div>
   </div>
 
   <div class="links">
-    <a href="#games" data-section="games"><span>games</span></a>
-    <a href="https://discord.gg/3STsRwG6f6" target="_blank" rel="noopener noreferrer"><span>discord</span></a>
+    <a href="#games" data-section="games"><i class="fa-solid fa-gamepad"></i><span class="rot16-label" aria-label="games">games</span></a>
+    <a href="https://discord.gg/3STsRwG6f6" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord"></i><span class="rot16-label" aria-label="discord">discord</span></a>
   </div>
 
   <canvas id="canvas"></canvas>
