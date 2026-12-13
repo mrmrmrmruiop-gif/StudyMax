@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyMax - Games</title>
+  <style>
+    :root {
+      --bg: #080d0b;
+      --panel: #0e1612;
+      --border: rgba(122, 195, 155, 0.22);
+      --text: #e4efe9;
+      --muted: #86a195;
+      --accent: #7ac39b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-weight: 700;
+      margin-right: 6px;
+      color: var(--accent);
+    }
+    button, input {
+      background: #080d0b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #06130c;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .url-form {
+      display: flex;
+      flex: 1;
+      min-width: 220px;
+      gap: 8px;
+    }
+    .url-form input {
+      flex: 1;
+      min-width: 0;
+    }
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #050807;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">Games</span>
+    <!-- Add your game links to GAME_LIST below -->
+    <div id="presets" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    <form class="url-form" id="loadForm">
+      <input id="gameUrl" type="url" placeholder="Paste a game URL (https://...)" autocomplete="off">
+      <button class="primary" type="submit">Load</button>
+    </form>
+    <button id="fsBtn" type="button">Fullscreen</button>
+  </div>
+
+  <div class="frame-wrap" id="frameWrap">
+    <div class="empty" id="emptyState">
+      <div>
+        <h2 style="margin:0 0 8px;color:#e4efe9;">No game loaded yet</h2>
+        <p style="margin:0;">Add your game URLs to <code>GAME_LIST</code> in <code>games.html</code> or paste a URL above.</p>
+      </div>
+    </div>
+    <iframe id="gameFrame" title="Game frame" allow="fullscreen; gamepad; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>
+  </div>
+
+  <script>
+    // Replace or add your game links here:
+    const GAME_LIST = [
+      // { name: 'Game 1', url: 'https://example.com/game1' },
+      // { name: 'Game 2', url: 'https://example.com/game2' }
+    ];
+
+    const presetsEl = document.getElementById('presets');
+    const frame = document.getElementById('gameFrame');
+    const emptyState = document.getElementById('emptyState');
+    const gameUrlInput = document.getElementById('gameUrl');
+    const frameWrap = document.getElementById('frameWrap');
+
+    function loadGame(url) {
+      if (!url) return;
+      emptyState.style.display = 'none';
+      frame.src = url;
+      gameUrlInput.value = url;
+    }
+
+    GAME_LIST.forEach((g) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = g.name;
+      btn.addEventListener('click', () => loadGame(g.url));
+      presetsEl.appendChild(btn);
+    });
+
+    document.getElementById('loadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = gameUrlInput.value.trim();
+      if (/^https?:\/\//i.test(val)) loadGame(val);
+    });
+
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        frameWrap.requestFullscreen?.();
+      }
+    });
+  </script>
+</body>
+</html>
