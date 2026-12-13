@@ -94,11 +94,6 @@
       border-color: rgba(143, 212, 176, 0.65);
     }
 
-    .searchbar i {
-      color: #8fa89a;
-      font-size: 15px;
-    }
-
     .searchbar input {
       flex: 1;
       min-width: 0;
@@ -115,12 +110,14 @@
     }
 
     .searchbar button {
-      width: 36px;
+      padding: 0 14px;
       height: 36px;
       border-radius: 10px;
       border: none;
       background: #5fae87;
       color: #06150d;
+      font-weight: 600;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -193,47 +190,73 @@
     .links a:hover {
       color: #eef7f2;
     }
+
+    .status-msg {
+      min-height: 20px;
+      font-size: 13px;
+      color: #8fa89a;
+    }
   </style>
 </head>
 <body>
-  <div class="online"><span class="rot16-label" aria-label="online users: ">online users: </span><span id="online-count">0</span></div>
+  <div class="online">online users: <span id="online-count">0</span></div>
 
   <div class="hero">
-    <div class="title"><span class="rot16-label" aria-label="StudyMax">StudyMax</span></div>
+    <div class="title">StudyMax</div>
+
     <form class="searchbar" id="searchForm">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input id="q" type="text" class="rot16-placeholder" aria-label="search or enter a url" placeholder="search or enter a url" autocomplete="off" spellcheck="false">
-      <button type="submit" aria-label="search"><i class="fa-solid fa-arrow-right"></i></button>
+      <input id="q" type="text" aria-label="search or enter a url" placeholder="search or enter a url (e.g. https://example.com or study notes)" autocomplete="off" spellcheck="false">
+      <button type="submit" aria-label="search">Go</button>
     </form>
+
     <div class="nav">
-      <a class="pill" href="apps.html"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="apps">apps</span></a>
-      <a class="pill" href="chat.html"><i class="fa-solid fa-comments"></i><span class="rot16-label" aria-label="chat">chat</span></a>
-      <a class="pill" href="settings.html"><span class="home-icon--pulse" aria-hidden="true"></span><span class="rot16-label" aria-label="pulse">pulse</span></a>
-      <a class="pill" href="games.html" title="other apps"><iconify-icon icon="solar:gamepad-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="other">other</span></a>
-      <a class="pill" href="ai.html"><i class="fa-solid fa-robot"></i><span class="rot16-label" aria-label="ai chat">ai chat</span></a>
+      <a class="pill" href="apps.html"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span>apps</span></a>
+      <a class="pill" href="#chat" data-section="chat"><span>chat</span></a>
+      <a class="pill" href="#pulse" data-section="pulse"><span class="home-icon--pulse" aria-hidden="true"></span><span>pulse</span></a>
+      <a class="pill" href="#other" data-section="other" title="other apps"><iconify-icon icon="solar:gamepad-2-linear" aria-hidden="true"></iconify-icon><span>other</span></a>
+      <a class="pill" href="#ai" data-section="ai"><span>ai chat</span></a>
     </div>
+
+    <div class="status-msg" id="statusMsg"></div>
   </div>
 
   <div class="links">
-    <a href="games.html"><i class="fa-solid fa-gamepad"></i><span class="rot16-label" aria-label="games">games</span></a>
-    <a href="https://discord.gg/3STsRwG6f6" target="_blank"><i class="fa-brands fa-discord"></i><span class="rot16-label" aria-label="discord">discord</span></a>
+    <a href="#games" data-section="games"><span>games</span></a>
+    <a href="https://discord.gg/3STsRwG6f6" target="_blank" rel="noopener noreferrer"><span>discord</span></a>
   </div>
 
   <canvas id="canvas"></canvas>
 
   <script>
-    document.getElementById('searchForm').addEventListener('submit', e => {
+    const statusMsg = document.getElementById('statusMsg');
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const q = document.getElementById('q').value.trim();
-      if (!q) return;
-      if (/^https?:\/\//i.test(q)) {
-        window.open(q, '_blank', 'noopener,noreferrer');
-      } else {
-        location.href = 'apps.html#' + encodeURIComponent(q);
-      }
+      const raw = document.getElementById('q').value.trim();
+      if (!raw) return;
+
+      const targetUrl = /^https?:\/\//i.test(raw)
+        ? raw
+        : raw.includes('.') && !raw.includes(' ')
+          ? 'https://' + raw
+          : 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      statusMsg.textContent = 'Opened: ' + targetUrl;
     });
 
-    window.addEventListener('message', e => {
+    document.querySelectorAll('[data-section]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const href = el.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          e.preventDefault();
+          const section = el.getAttribute('data-section');
+          statusMsg.textContent = 'Section "' + section + '" is a placeholder until ' + section + '.html is added to the repo.';
+        }
+      });
+    });
+
+    window.addEventListener('message', (e) => {
       if (!e.data || e.data.type !== 'online-users') return;
       document.getElementById('online-count').textContent = e.data.count;
     });
