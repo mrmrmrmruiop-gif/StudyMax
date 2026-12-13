@@ -420,9 +420,10 @@
       }
     }
 
-    function buildProxyUrl(targetUrl, query = '') {
+    function buildProxyUrl(targetUrl, query = '', engine = 'duckduckgo') {
       const u = new URL(EXTERNAL_PROXY_URL);
       if (query) u.searchParams.set('q', query);
+      if (engine) u.searchParams.set('engine', engine);
       if (targetUrl) u.searchParams.set('url', targetUrl);
       return u.toString();
     }
@@ -443,7 +444,7 @@
       }
 
       if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
-        browserFrame.src = buildProxyUrl(parsed.href, data.query || '');
+        browserFrame.src = buildProxyUrl(parsed.href, data.query || '', data.engine || 'duckduckgo');
         setActiveButton('proxy');
       } else {
         window.open(parsed.href, '_blank', 'noopener,noreferrer');
