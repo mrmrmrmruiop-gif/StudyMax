@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyMax - Settings</title>
+  <style>
+    :root {
+      --bg: #080d0b;
+      --panel: #0e1612;
+      --border: rgba(122, 195, 155, 0.22);
+      --text: #e4efe9;
+      --muted: #86a195;
+      --accent: #7ac39b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      padding: 24px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(122, 195, 155, 0.1);
+      flex-wrap: wrap;
+    }
+    .row:first-of-type { border-top: 0; }
+    .row-title { font-size: 14px; font-weight: 600; }
+    .row-desc { font-size: 12px; color: var(--muted); }
+    input[type="text"], input[type="url"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      min-width: 220px;
+    }
+    input[type="color"] {
+      width: 46px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #06130c;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .saved-note { font-size: 13px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Customize StudyMax</h1>
+      <p class="sub">Changes save automatically in your browser so you can keep tuning them later.</p>
+    </div>
+
+    <div class="card">
+      <h2>Appearance & Layout</h2>
+
+      <div class="row">
+        <div>
+          <div class="row-title">Accent Color</div>
+          <div class="row-desc">Customize buttons, active indicators, and highlights</div>
+        </div>
+        <input id="accentColor" type="color" value="#7ac39b">
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">Text Scale</div>
+          <div class="row-desc">Adjust base interface font size</div>
+        </div>
+        <select id="fontSize">
+          <option value="14px">Compact (14px)</option>
+          <option value="16px" selected>Default (16px)</option>
+          <option value="18px">Large (18px)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">Tab Title / Cloak</div>
+          <div class="row-desc">Set a custom browser tab title</div>
+        </div>
+        <input id="tabTitle" type="text" placeholder="StudyMax">
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">Sidebar State</div>
+          <div class="row-desc">Send expand or collapse signal to parent shell</div>
+        </div>
+        <select id="sidebarState">
+          <option value="open">Expanded</option>
+          <option value="closed">Collapsed</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Search & Proxy</h2>
+
+      <div class="row">
+        <div>
+          <div class="row-title">Default Search Engine</div>
+          <div class="row-desc">Used when searching non-URL text</div>
+        </div>
+        <select id="searchEngine">
+          <option value="https://www.google.com/search?q=">Google</option>
+          <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+          <option value="https://www.bing.com/search?q=">Bing</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">External Proxy URL</div>
+          <div class="row-desc">Your hosted Ultraviolet or Rammerhead URL</div>
+        </div>
+        <input id="proxyUrl" type="url" placeholder="https://your-proxy-host.example">
+      </div>
+    </div>
+
+    <div class="card actions">
+      <button class="primary" id="saveBtn" type="button">Save Settings</button>
+      <button id="resetBtn" type="button">Reset Defaults</button>
+      <span class="saved-note" id="savedNote"></span>
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_KEY = 'studymax_settings_v1';
+    const defaults = {
+      accentColor: '#7ac39b',
+      fontSize: '16px',
+      tabTitle: 'StudyMax',
+      sidebarState: 'open',
+      searchEngine: 'https://www.google.com/search?q=',
+      proxyUrl: ''
+    };
+
+    const fields = {
+      accentColor: document.getElementById('accentColor'),
+      fontSize: document.getElementById('fontSize'),
+      tabTitle: document.getElementById('tabTitle'),
+      sidebarState: document.getElementById('sidebarState'),
+      searchEngine: document.getElementById('searchEngine'),
+      proxyUrl: document.getElementById('proxyUrl')
+    };
+    const savedNote = document.getElementById('savedNote');
+
+    function applySettings(cfg) {
+      document.documentElement.style.setProperty('--accent', cfg.accentColor);
+      document.body.style.fontSize = cfg.fontSize;
+      document.title = (cfg.tabTitle || 'StudyMax') + ' - Settings';
+      try {
+        window.parent?.postMessage({ type: 'studymax-settings', settings: cfg }, '*');
+      } catch {}
+    }
+
+    function loadSettings() {
+      const saved = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+      Object.keys(fields).forEach((k) => { fields[k].value = saved[k]; });
+      applySettings(saved);
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const cfg = {};
+      Object.keys(fields).forEach((k) => { cfg[k] = fields[k].value.trim(); });
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
+      applySettings(cfg);
+      savedNote.textContent = 'Settings saved.';
+      setTimeout(() => { savedNote.textContent = ''; }, 2200);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(defaults));
+      loadSettings();
+      savedNote.textContent = 'Reset to defaults.';
+      setTimeout(() => { savedNote.textContent = ''; }, 2200);
+    });
+
+    loadSettings();
+  </script>
+</body>
+</html>
