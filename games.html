@@ -113,9 +113,10 @@
     <span class="brand">Games</span>
     <div id="presets" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
     <form class="url-form" id="loadForm">
-      <input id="gameUrl" type="url" placeholder="Paste a game URL (https://...)" autocomplete="off">
+      <input id="gameUrl" type="text" placeholder="Paste a game URL (https://... or ./games/...)" autocomplete="off">
       <button class="primary" type="submit">Load</button>
     </form>
+    <button id="clearBtn" type="button">Clear</button>
     <button id="fsBtn" type="button">Fullscreen</button>
   </div>
 
@@ -123,15 +124,22 @@
     <div class="empty" id="emptyState">
       <div>
         <h2 style="margin:0 0 8px;color:#e4efe9;">No game loaded yet</h2>
-        <p style="margin:0;">Add working game URLs to <code>GAME_LIST</code> in <code>games.html</code> or paste a URL above.</p>
+        <p style="margin:0;">Select a game button above or paste a working game URL.</p>
       </div>
     </div>
     <iframe id="gameFrame" title="Game frame" allow="fullscreen; gamepad; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>
   </div>
 
   <script>
-    // Replace these placeholder URLs with working game URLs:
+    const DEMO_CANVAS_URL = 'data:text/html,' + encodeURIComponent(`
+      <!doctype html><html><body style="margin:0;background:#080d0b;color:#e4efe9;display:grid;place-items:center;height:100vh;font-family:sans-serif;">
+      <div style="text-align:center;"><h3>Frame Test Active</h3><p>Replace GAME_LIST URLs with your real game links or local ./games/ paths.</p></div>
+      </body></html>
+    `);
+
+    // Replace these URLs with your real game links or local paths in your repo:
     const GAME_LIST = [
+      { name: 'Frame Test', url: DEMO_CANVAS_URL },
       { name: 'EaglerCraft', url: 'https://ijjijioijoijoiojijo.onrender.com/games/mine/' },
       { name: 'Stickman Hook', url: 'https://ijjijioijoijoiojijo.onrender.com/games/stickman-hook/' },
       { name: 'Tunnel Rush', url: 'https://ijjijioijoijoiojijo.onrender.com/games/tunnel-rush/' },
@@ -144,7 +152,8 @@
     const gameUrlInput = document.getElementById('gameUrl');
     const frameWrap = document.getElementById('frameWrap');
 
-    function isSafeHttpUrl(rawUrl) {
+    function isSafeUrl(rawUrl) {
+      if (rawUrl.startsWith('data:text/html,')) return true;
       try {
         const parsed = new URL(rawUrl, window.location.href);
         return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -154,7 +163,7 @@
     }
 
     function loadGame(url) {
-      if (!url || !isSafeHttpUrl(url)) return;
+      if (!url || !isSafeUrl(url)) return;
       emptyState.style.display = 'none';
       frame.src = url;
       gameUrlInput.value = url;
@@ -170,8 +179,18 @@
 
     document.getElementById('loadForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = gameUrlInput.value.trim();
-      if (isSafeHttpUrl(val)) loadGame(val);
+      let val = gameUrlInput.value.trim();
+      if (!val) return;
+      if (!val.startsWith('./') && !val.startsWith('/') && !/^https?:\/\//i.test(val)) {
+        val = 'https://' + val;
+      }
+      if (isSafeUrl(val)) loadGame(val);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      frame.src = 'about:blank';
+      gameUrlInput.value = '';
+      emptyState.style.display = 'grid';
     });
 
     document.getElementById('fsBtn').addEventListener('click', () => {
