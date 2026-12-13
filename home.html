@@ -1,310 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <script data-studymax-domain-check>
-    (() => {
-      const host = location.hostname.toLowerCase().replace(/\.$/, '');
-      if (host.endsWith('.other2.club') || host.endsWith('.other.com')) {
-        location.replace('domain-blocked.html');
-      }
-    })();
-  </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>StudyMax - Home</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
-  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
   <style>
-    * {
+    :root {
+      --bg: #080d0b;
+      --panel: #0e1612;
+      --border: rgba(122, 195, 155, 0.22);
+      --text: #e4efe9;
+      --muted: #86a195;
+      --accent: #7ac39b;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
-      padding: 0;
-      width: 100%;
       min-height: 100%;
-      background: #080d0a;
-      color: #d4e4dc;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
     }
 
-    #canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .online {
-      position: fixed;
-      top: 16px;
-      right: 20px;
-      z-index: 2;
-      font-size: 13px;
-      color: #8fa89a;
-      background: rgba(15, 28, 22, 0.72);
-      border: 1px solid rgba(143, 212, 176, 0.2);
-      border-radius: 999px;
-      padding: 6px 12px;
-      backdrop-filter: blur(8px);
-    }
-
-    .hero {
-      position: relative;
-      z-index: 1;
-      min-height: calc(100vh - 64px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-      padding: 40px 20px 24px;
-      text-align: center;
-    }
-
-    .title {
-      font-size: clamp(2.5rem, 6vw, 4.25rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: #eef7f2;
-      line-height: 1.05;
-    }
-
-    .searchbar {
+    .card {
       width: 100%;
       max-width: 560px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 28, 22, 0.85);
-      border: 1px solid rgba(143, 212, 176, 0.28);
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 12px 10px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      padding: 24px;
     }
 
-    .searchbar:focus-within {
-      border-color: rgba(143, 212, 176, 0.65);
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--accent);
     }
 
-    .searchbar i {
-      color: #8fa89a;
-      font-size: 15px;
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
     }
 
-    .searchbar input {
+    form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
       flex: 1;
       min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #eef7f2;
-      font-size: 15px;
+      background: #080d0b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
       font-family: inherit;
     }
 
-    .searchbar input::placeholder {
-      color: #799687;
-    }
-
-    .searchbar button {
-      padding: 0 14px;
-      height: 36px;
-      border-radius: 10px;
-      border: none;
-      background: #5fae87;
-      color: #06150d;
+    button {
+      background: var(--accent);
+      color: #06130c;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
       font-weight: 600;
       font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .searchbar button:hover {
-      background: #77c69e;
-      transform: translateY(-1px);
-    }
-
-    .nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      max-width: 680px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
-      border-radius: 999px;
-      text-decoration: none;
-      color: #cbe0d5;
-      font-size: 14px;
-      font-weight: 500;
-      background: rgba(15, 28, 22, 0.78);
-      border: 1px solid rgba(143, 212, 176, 0.2);
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .pill:hover {
-      background: rgba(25, 48, 37, 0.9);
-      border-color: rgba(143, 212, 176, 0.45);
-      transform: translateY(-1px);
-    }
-
-    .home-icon--pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #77c69e;
-      box-shadow: 0 0 8px #77c69e;
-    }
-
-    .links {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      padding: 12px 20px 28px;
-    }
-
-    .links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #8fa89a;
-      text-decoration: none;
-      font-size: 13px;
-    }
-
-    .links a:hover {
-      color: #eef7f2;
-    }
-
-    .status-msg {
-      min-height: 20px;
-      font-size: 13px;
-      color: #8fa89a;
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="online"><span class="rot16-label" aria-label="online users: ">online users: </span><span id="online-count">0</span></div>
-
-  <div class="hero">
-    <div class="title"><span class="rot16-label" aria-label="StudyMax">StudyMax</span></div>
-
-    <form class="searchbar" id="searchForm">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input id="q" type="text" class="rot16-placeholder" aria-label="search or enter a url" placeholder="search or enter a url" autocomplete="off" spellcheck="false">
-      <button type="submit" aria-label="search">Go</button>
+  <div class="card">
+    <h1>StudyMax</h1>
+    <p>Search or open a page inside the workspace.</p>
+    <form id="searchForm">
+      <input id="searchInput" type="text" placeholder="Type 'games' or a search term..." autocomplete="off">
+      <button type="submit">Go</button>
     </form>
-
-    <div class="nav">
-      <a class="pill" href="apps.html"><iconify-icon icon="solar:widget-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="apps">apps</span></a>
-      <a class="pill" href="#chat" data-section="chat"><i class="fa-solid fa-comments"></i><span class="rot16-label" aria-label="chat">chat</span></a>
-      <a class="pill" href="#pulse" data-section="pulse"><span class="home-icon--pulse" aria-hidden="true"></span><span class="rot16-label" aria-label="pulse">pulse</span></a>
-      <a class="pill" href="#other" data-section="other" title="other apps"><iconify-icon icon="solar:gamepad-2-linear" aria-hidden="true"></iconify-icon><span class="rot16-label" aria-label="other">other</span></a>
-      <a class="pill" href="#ai" data-section="ai"><i class="fa-solid fa-robot"></i><span class="rot16-label" aria-label="ai chat">ai chat</span></a>
-    </div>
-
-    <div class="status-msg" id="statusMsg"></div>
+    <div class="status" id="statusText">Tip: Type "games" to jump straight to games.html inside this frame.</div>
   </div>
 
-  <div class="links">
-    <a href="#games" data-section="games"><i class="fa-solid fa-gamepad"></i><span class="rot16-label" aria-label="games">games</span></a>
-    <a href="https://discord.gg/3STsRwG6f6" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord"></i><span class="rot16-label" aria-label="discord">discord</span></a>
-  </div>
-
-  <canvas id="canvas"></canvas>
-
   <script>
-    const statusMsg = document.getElementById('statusMsg');
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const statusText = document.getElementById('statusText');
 
-    document.getElementById('searchForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = document.getElementById('q').value.trim();
-      if (!raw) return;
-
-      const targetUrl = /^https?:\/\//i.test(raw)
-        ? raw
-        : raw.includes('.') && !raw.includes(' ')
-          ? 'https://' + raw
-          : 'https://www.google.com/search?q=' + encodeURIComponent(raw);
-
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      statusMsg.textContent = 'Opened: ' + targetUrl;
-    });
-
-    document.querySelectorAll('[data-section]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        const href = el.getAttribute('href');
-        if (href && href.startsWith('#')) {
-          e.preventDefault();
-          const section = el.getAttribute('data-section');
-          statusMsg.textContent = 'Section "' + section + '" is a placeholder until ' + section + '.html is added to the repo.';
-        }
-      });
-    });
-
-    window.addEventListener('message', (e) => {
-      if (!e.data || e.data.type !== 'online-users') return;
-      document.getElementById('online-count').textContent = e.data.count;
-    });
-  </script>
-
-  <script>
-    const c = document.getElementById('canvas');
-    const ctx = c.getContext('2d');
-    let w = c.width = innerWidth;
-    let h = c.height = innerHeight;
-
-    const dots = Array.from({ length: 200 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.2 + 0.3,
-      vx: (Math.random() - 0.5) * 0.15,
-      vy: (Math.random() - 0.5) * 0.15,
-      a: Math.random() * 0.8 + 0.2
-    }));
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      const sec = Date.now() / 1000;
-      for (const d of dots) {
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < 0 || d.x > w) d.vx *= -1;
-        if (d.y < 0 || d.y > h) d.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(95,174,135,${d.a + Math.sin(sec + d.x) * 0.1})`;
-        ctx.fill();
+    function openInWorkspace(url) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'studymax-open-url', url }, '*');
+      } else {
+        window.location.href = url;
       }
-      requestAnimationFrame(draw);
     }
 
-    addEventListener('resize', () => {
-      w = c.width = innerWidth;
-      h = c.height = innerHeight;
-    });
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (searchInput.value || '').trim();
+      if (!q) return;
 
-    draw();
+      if (q.toLowerCase() === 'games') {
+        openInWorkspace('./games.html');
+        return;
+      }
+
+      // Note: External sites may block iframe embedding via X-Frame-Options/CSP headers
+      const targetUrl = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+      statusText.textContent = `Sent to #browser: ${targetUrl}`;
+      openInWorkspace(targetUrl);
+    });
   </script>
 </body>
 </html>
