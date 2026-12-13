@@ -33,7 +33,7 @@
       --dock-w: 44px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -320,7 +320,7 @@
     let toastTimer;
 
     // List of HTML pages that actually exist in your repository root
- const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
+    const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
 
     // Optional: Paste your externally hosted Ultraviolet / Rammerhead URL here when ready
     const EXTERNAL_PROXY_URL = '';
@@ -340,6 +340,29 @@
         else btn.removeAttribute('aria-current');
       });
     }
+
+    // Load URLs requested by child pages inside the #browser iframe
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || data.type !== 'studymax-open-url' || !data.url) return;
+
+      try {
+        const parsed = new URL(data.url, window.location.href);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          browserFrame.src = parsed.href;
+          if (parsed.origin === window.location.origin) {
+            const fileName = parsed.pathname.split('/').pop();
+            if (EXISTING_PAGES.has(fileName)) {
+              setActiveButton(fileName);
+            }
+          } else {
+            setActiveButton('proxy');
+          }
+        }
+      } catch {
+        // Ignore invalid URLs
+      }
+    });
 
     // Sidebar button clicks
     links.forEach((btn) => {
