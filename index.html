@@ -240,7 +240,6 @@
       transform: translate(0, -50%);
     }
 
-    /* Toast notification for placeholder pages */
     .shell-toast {
       position: fixed;
       bottom: 20px;
@@ -319,10 +318,8 @@
     const toast = document.getElementById('shell-toast');
     let toastTimer;
 
-    // List of HTML pages that actually exist in your repository root
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-
-    // Optional: Paste your externally hosted Ultraviolet / Rammerhead URL here when ready
+    // Set to e.g. 'http://localhost:3000' only when running your local Node server on your machine
     const EXTERNAL_PROXY_URL = '';
 
     function showToast(msg) {
@@ -341,40 +338,42 @@
       });
     }
 
-    // Load URLs requested by child pages inside the #browser iframe
+    function isSafeHttpUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl, window.location.href);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || data.type !== 'studymax-open-url' || !data.url) return;
+      if (!isSafeHttpUrl(data.url)) return;
 
-      try {
-        const parsed = new URL(data.url, window.location.href);
-        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-          browserFrame.src = parsed.href;
-          if (parsed.origin === window.location.origin) {
-            const fileName = parsed.pathname.split('/').pop();
-            if (EXISTING_PAGES.has(fileName)) {
-              setActiveButton(fileName);
-            }
-          } else {
-            setActiveButton('proxy');
-          }
+      const parsed = new URL(data.url, window.location.href);
+      browserFrame.src = parsed.href;
+      if (parsed.origin === window.location.origin) {
+        const fileName = parsed.pathname.split('/').pop();
+        if (EXISTING_PAGES.has(fileName)) {
+          setActiveButton(fileName);
         }
-      } catch {
-        // Ignore invalid URLs
+      } else {
+        setActiveButton('proxy');
       }
     });
 
-    // Sidebar button clicks
     links.forEach((btn) => {
       btn.addEventListener('click', () => {
         const page = btn.dataset.page;
 
         if (page === 'proxy') {
-          if (EXTERNAL_PROXY_URL) {
+          if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
             browserFrame.src = EXTERNAL_PROXY_URL;
             setActiveButton(page);
           } else {
-            showToast('Set EXTERNAL_PROXY_URL in index.html once your proxy host is live.');
+            showToast('Set EXTERNAL_PROXY_URL to your local server URL when testing locally.');
           }
           return;
         }
@@ -388,13 +387,11 @@
       });
     });
 
-    // Sidebar collapse/expand toggle
     toggleBtn.addEventListener('click', () => {
       const isClosed = shell.classList.toggle('closed');
       toggleBtn.setAttribute('aria-expanded', String(!isClosed));
     });
 
-    // Sync active icon if user navigates inside the iframe (e.g., clicking "apps" in home.html)
     browserFrame.addEventListener('load', () => {
       try {
         const currentFile = browserFrame.contentWindow.location.pathname.split('/').pop() || 'home.html';
@@ -402,7 +399,7 @@
           setActiveButton(currentFile);
         }
       } catch (e) {
-        // Cross-origin frame (e.g., external proxy URL) — keep current active state
+        // Cross-origin frame — keep current active state
       }
     });
   </script>
