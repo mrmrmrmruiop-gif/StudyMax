@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyMax - AI Chat</title>
+  <style>
+    :root {
+      --bg: #080d0b;
+      --panel: #0e1612;
+      --border: rgba(122, 195, 155, 0.22);
+      --text: #e4efe9;
+      --muted: #86a195;
+      --accent: #7ac39b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    select, button, input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #06130c;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bubble {
+      max-width: 780px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: rgba(122, 195, 155, 0.14);
+      border-color: rgba(122, 195, 155, 0.45);
+    }
+    .role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+    form input { flex: 1; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>StudyMax AI</strong>
+      <span style="color:var(--muted);font-size:12px;margin-left:8px;">Free no-key endpoint (public servers may still rate-limit bursts)</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <select id="modelSelect" aria-label="AI model">
+        <option value="openai">OpenAI (Free Tier)</option>
+        <option value="mistral">Mistral (Free Tier)</option>
+        <option value="deepseek">DeepSeek (Free Tier)</option>
+      </select>
+      <button id="clearBtn" type="button">Clear Chat</button>
+    </div>
+  </header>
+
+  <div class="chat" id="chatBox"></div>
+
+  <form id="aiForm">
+    <input id="promptInput" type="text" placeholder="Ask anything..." autocomplete="off" required>
+    <button class="primary" id="sendBtn" type="submit">Send</button>
+  </form>
+
+  <script>
+    const AI_STORAGE_KEY = 'studymax_ai_history_v1';
+    const chatBox = document.getElementById('chatBox');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const modelSelect = document.getElementById('modelSelect');
+
+    let history = JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || '[]');
+
+    function saveHistory() {
+      localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function renderChat() {
+      chatBox.innerHTML = '';
+      if (!history.length) {
+        const welcome = document.createElement('div');
+        welcome.className = 'bubble';
+        welcome.innerHTML = '<div class="role">Assistant</div>Ask a question, study topic, or coding prompt to start.';
+        chatBox.appendChild(welcome);
+        return;
+      }
+      history.forEach((item) => {
+        const el = document.createElement('div');
+        el.className = 'bubble ' + item.role;
+        el.innerHTML = '<div class="role"></div><div class="content"></div>';
+        el.querySelector('.role').textContent = item.role === 'user' ? 'You' : 'AI';
+        el.querySelector('.content').textContent = item.content;
+        chatBox.appendChild(el);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById('aiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      history.push({ role: 'user', content: text });
+      saveHistory();
+      renderChat();
+      promptInput.value = '';
+      sendBtn.disabled = true;
+
+      const thinking = { role: 'assistant', content: 'Thinking...' };
+      history.push(thinking);
+      renderChat();
+
+      try {
+        const recent = history.slice(-8, -1);
+        const res = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: modelSelect.value,
+            messages: [
+              { role: 'system', content: 'You are a helpful study assistant inside StudyMax.' },
+              ...recent,
+              { role: 'user', content: text }
+            ]
+          })
+        });
+        const replyText = res.ok ? await res.text() : `Request failed (${res.status}). Try again in a moment.`;
+        thinking.content = replyText.trim() || 'No response returned.';
+      } catch {
+        thinking.content = 'Network error reaching the AI endpoint. Check your connection and try again.';
+      } finally {
+        sendBtn.disabled = false;
+        saveHistory();
+        renderChat();
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      history = [];
+      saveHistory();
+      renderChat();
+    });
+
+    renderChat();
+  </script>
+</body>
+</html>
