@@ -8,7 +8,8 @@
         if (value >= 65 && value <= 90) bytes[index] = 65 + (value - 65 + 10) % 26;
         else if (value >= 97 && value <= 122) bytes[index] = 97 + (value - 97 + 10) % 26;
       }
-      const source = new TextDecoder().decode(bytes);
+      const source = new TextDecoder().decode(bytes)
+        .replace(/<script[^>]*\bsrc=["'][^"']*(?:site-ads|browser-preferences)\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi, "");
       document.open();
       document.write(source);
       document.close();
