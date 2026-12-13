@@ -187,6 +187,11 @@
       transition: transform .14s ease, filter .16s ease, box-shadow .16s ease;
     }
 
+    .search-box button.secondary {
+      background: rgba(122, 195, 155, .14);
+      color: var(--text);
+    }
+
     .search-box button:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);
@@ -233,15 +238,17 @@
 
     <form class="search-box" id="searchForm">
       <input id="searchInput" type="text" placeholder="Search or type 'games'..." autocomplete="off">
+      <button type="button" class="secondary" id="newTabBtn" title="Open search directly in a new tab">New Tab</button>
       <button type="submit">Go</button>
     </form>
 
-    <div class="hint" id="hintText">Type "games" to open games.html inside the workspace.</div>
+    <div class="hint" id="hintText">Press Go for local workspace search, New Tab for direct search, or type "games".</div>
   </main>
 
   <script>
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('searchInput');
+    const newTabBtn = document.getElementById('newTabBtn');
     const hintText = document.getElementById('hintText');
 
     function openInWorkspace(url, query = '') {
@@ -270,6 +277,20 @@
       const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
       if (hintText) hintText.textContent = `Sending "${q}" to workspace...`;
       openInWorkspace(googleUrl, q);
+    });
+
+    newTabBtn?.addEventListener('click', () => {
+      const q = (searchInput?.value || '').trim();
+      if (!q) {
+        if (hintText) hintText.textContent = 'Enter a search term first.';
+        return;
+      }
+      if (q.toLowerCase() === 'games') {
+        openInWorkspace('./games.html');
+        return;
+      }
+      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+      window.open(googleUrl, '_blank', 'noopener,noreferrer');
     });
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
