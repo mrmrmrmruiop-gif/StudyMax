@@ -319,8 +319,8 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Local testing URL on port 8080 (keep '' if no server is running on port 8080)
-    const EXTERNAL_PROXY_URL = 'http://127.0.0.1:8080';
+    // Matches your running local Node server on port 3000 (set to '' for public GitHub Pages if no server is hosted)
+    const EXTERNAL_PROXY_URL = 'http://127.0.0.1:3000';
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -373,7 +373,7 @@
         browserFrame.src = buildProxyUrl(parsed.href, data.query || '');
         setActiveButton('proxy');
       } else {
-        showToast('Set EXTERNAL_PROXY_URL to a running local server first.');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
       }
     });
 
@@ -412,7 +412,7 @@
           setActiveButton(currentFile);
         }
       } catch (e) {
-        // Cross-origin or proxy frame — keep current active state
+        // Cross-origin frame — keep current active state
       }
     });
   </script>
