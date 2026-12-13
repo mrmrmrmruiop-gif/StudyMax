@@ -232,96 +232,12 @@
     <p class="brand-sub">Workspace &amp; quick search</p>
 
     <form class="search-box" id="searchForm">
-      <input id="searchInput" type="text" placeholder="Search or type 'games'..." autocomplete="off">
+      <input id="searchInput" type="text" placeholder="Search Google or type 'games'..." autocomplete="off">
       <button type="submit">Go</button>
     </form>
 
-    <div class="hint" id="hintText">Type "games" to open games.html inside the workspace.</div>
+    <div class="hint" id="hintText">Type "games" for games.html, or search to send a Google query to the workspace.</div>
   </main>
 
   <script>
-    const searchForm = document.getElementById('searchForm');
-    const searchInput = document.getElementById('searchInput');
-    const hintText = document.getElementById('hintText');
-
-    function openInWorkspace(url) {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'studymax-open-url', url }, '*');
-      } else {
-        window.location.href = url;
-      }
-    }
-
-    searchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const q = (searchInput.value || '').trim();
-      if (!q) return;
-
-      if (q.toLowerCase() === 'games') {
-        hintText.textContent = 'Opening games.html...';
-        openInWorkspace('./games.html');
-        return;
-      }
-
-      const targetUrl = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
-      hintText.textContent = `Opening in workspace: ${targetUrl}`;
-      openInWorkspace(targetUrl);
-    });
-
-    // Smooth lag-ring custom cursor on fine-pointer desktop screens
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-    if (!reducedMotion && finePointer) {
-      const dot = document.getElementById('cursorDot');
-      const ring = document.getElementById('cursorRing');
-      let mouseX = -100;
-      let mouseY = -100;
-      let ringX = -100;
-      let ringY = -100;
-      let rafId = null;
-
-      document.body.classList.add('has-custom-cursor');
-
-      function animateCursor() {
-        ringX += (mouseX - ringX) * 0.18;
-        ringY += (mouseY - ringY) * 0.18;
-
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-
-        rafId = requestAnimationFrame(animateCursor);
-      }
-
-      document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        document.body.style.setProperty('--cx', `${mouseX}px`);
-        document.body.style.setProperty('--cy', `${mouseY}px`);
-        document.body.classList.add('cursor-visible');
-        if (!rafId) {
-          rafId = requestAnimationFrame(animateCursor);
-        }
-      });
-
-      document.addEventListener('mouseleave', () => {
-        document.body.classList.remove('cursor-visible');
-      });
-
-      document.addEventListener('mousedown', () => {
-        document.body.classList.add('cursor-down');
-      });
-
-      document.addEventListener('mouseup', () => {
-        document.body.classList.remove('cursor-down');
-      });
-
-      const interactiveTargets = document.querySelectorAll('a, button, input');
-      interactiveTargets.forEach((el) => {
-        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-      });
-    }
-  </script>
-</body>
-</html>
+    const searchForm = document.getElementBy
