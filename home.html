@@ -41,7 +41,8 @@
       body.has-custom-cursor,
       body.has-custom-cursor a,
       body.has-custom-cursor button,
-      body.has-custom-cursor input {
+      body.has-custom-cursor input,
+      body.has-custom-cursor select {
         cursor: none;
       }
     }
@@ -115,7 +116,7 @@
 
     .home-wrap {
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       text-align: center;
       animation: riseIn .45s cubic-bezier(.22, 1, .36, 1) both;
     }
@@ -143,7 +144,7 @@
       background: var(--panel);
       border: 1px solid var(--panel-border);
       border-radius: 12px;
-      padding: 6px 8px 6px 14px;
+      padding: 6px 8px 6px 12px;
       transition: border-color .2s ease, background-color .2s ease, box-shadow .22s ease, transform .2s ease;
       animation: riseIn .45s cubic-bezier(.22, 1, .36, 1) .16s both;
     }
@@ -157,6 +158,18 @@
       background: var(--accent-bg);
       box-shadow: 0 0 0 4px var(--glow);
       transform: translateY(-1px);
+    }
+
+    .engine-select {
+      border: 1px solid rgba(122, 195, 155, .22);
+      border-radius: 8px;
+      background: #080d0b;
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      padding: 7px 10px;
+      outline: none;
+      cursor: pointer;
     }
 
     .search-box input {
@@ -237,22 +250,35 @@
     <p class="brand-sub">Workspace &amp; quick search</p>
 
     <form class="search-box" id="searchForm">
-      <input id="searchInput" type="text" placeholder="Search or type 'games'..." autocomplete="off">
+      <select class="engine-select" id="engineSelect" aria-label="Search engine">
+        <option value="duckduckgo" selected>DuckDuckGo</option>
+        <option value="brave">Brave</option>
+      </select>
+      <input id="searchInput" type="text" placeholder="Search with DuckDuckGo or Brave, or type 'games'..." autocomplete="off">
       <button type="button" class="secondary" id="newTabBtn" title="Open search directly in a new tab">New Tab</button>
       <button type="submit">Go</button>
     </form>
 
-    <div class="hint" id="hintText">Press Go for local workspace search, New Tab for direct search, or type "games".</div>
+    <div class="hint" id="hintText">Uses DuckDuckGo or Brave by default to avoid Google CAPTCHAs. Type "games" for games.html.</div>
   </main>
 
   <script>
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('searchInput');
+    const engineSelect = document.getElementById('engineSelect');
     const newTabBtn = document.getElementById('newTabBtn');
     const hintText = document.getElementById('hintText');
 
-    function openInWorkspace(url, query = '') {
-      const payload = { type: 'studymax-open-url', url, query };
+    function buildSearchUrl(query, engine) {
+      const encoded = encodeURIComponent(query);
+      if (engine === 'brave') {
+        return `https://search.brave.com/search?q=${encoded}`;
+      }
+      return `https://html.duckduckgo.com/html/?q=${encoded}`;
+    }
+
+    function openInWorkspace(url, query = '', engine = 'duckduckgo') {
+      const payload = { type: 'studymax-open-url', url, query, engine };
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, '*');
       } else {
@@ -263,6 +289,8 @@
     searchForm?.addEventListener('submit', (e) => {
       e.preventDefault();
       const q = (searchInput?.value || '').trim();
+      const engine = engineSelect?.value || 'duckduckgo';
+
       if (!q) {
         if (hintText) hintText.textContent = 'Enter a search term or type "games".';
         return;
@@ -274,13 +302,14 @@
         return;
       }
 
-      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-      if (hintText) hintText.textContent = `Sending "${q}" to workspace...`;
-      openInWorkspace(googleUrl, q);
+      const searchUrl = buildSearchUrl(q, engine);
+      if (hintText) hintText.textContent = `Searching ${engine} for "${q}"...`;
+      openInWorkspace(searchUrl, q, engine);
     });
 
     newTabBtn?.addEventListener('click', () => {
       const q = (searchInput?.value || '').trim();
+      const engine = engineSelect?.value || 'duckduckgo';
       if (!q) {
         if (hintText) hintText.textContent = 'Enter a search term first.';
         return;
@@ -289,8 +318,7 @@
         openInWorkspace('./games.html');
         return;
       }
-      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-      window.open(googleUrl, '_blank', 'noopener,noreferrer');
+      window.open(buildSearchUrl(q, engine), '_blank', 'noopener,noreferrer');
     });
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -340,7 +368,7 @@
         document.body.classList.remove('cursor-down');
       });
 
-      document.querySelectorAll('a, button, input').forEach((el) => {
+      document.querySelectorAll('a, button, input, select').forEach((el) => {
         el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
         el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
       });
