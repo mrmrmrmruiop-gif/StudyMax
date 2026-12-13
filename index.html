@@ -30,6 +30,7 @@
       --hover-bg: rgba(122, 195, 155, .08);
       --tip-bg: #070c0a;
       --tip-border: rgba(123, 183, 154, .16);
+      --accent: #7ac39b;
       --dock-w: 44px;
     }
 
@@ -46,6 +47,69 @@
       color: var(--text);
       font-family: "Segoe UI", Arial, sans-serif;
       overflow: hidden;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body.has-custom-cursor,
+      body.has-custom-cursor button {
+        cursor: none;
+      }
+    }
+
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0);
+      transition: opacity .18s ease, width .18s ease, height .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .cursor-ring {
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(122, 195, 155, .45);
+      background: rgba(122, 195, 155, .03);
+    }
+
+    body.cursor-visible .cursor-dot,
+    body.cursor-visible .cursor-ring {
+      opacity: 1;
+    }
+
+    body.cursor-hover .cursor-ring {
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border-color: var(--accent);
+      background: rgba(122, 195, 155, .09);
+    }
+
+    body.cursor-down .cursor-dot {
+      transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0) scale(.7);
+    }
+
+    body.cursor-down .cursor-ring {
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      margin-top: -11px;
     }
 
     .workspace {
@@ -261,9 +325,19 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-dot,
+      .cursor-ring {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
   <div class="workspace">
     <main class="stage">
       <iframe class="browser" id="browser" src="home.html" title="StudyMax workspace"></iframe>
@@ -319,7 +393,6 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Matches your running local Node server on port 3000 (set to '' for public GitHub Pages if no server is hosted)
     const EXTERNAL_PROXY_URL = 'http://127.0.0.1:3000';
 
     function showToast(msg) {
@@ -415,6 +488,59 @@
         // Cross-origin frame — keep current active state
       }
     });
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (!reducedMotion && finePointer) {
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      let mouseX = -100;
+      let mouseY = -100;
+      let ringX = -100;
+      let ringY = -100;
+      let rafId = null;
+
+      document.body.classList.add('has-custom-cursor');
+
+      function animateCursor() {
+        ringX += (mouseX - ringX) * 0.18;
+        ringY += (mouseY - ringY) * 0.18;
+
+        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+
+        rafId = requestAnimationFrame(animateCursor);
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        document.body.style.setProperty('--cx', `${mouseX}px`);
+        document.body.style.setProperty('--cy', `${mouseY}px`);
+        document.body.classList.add('cursor-visible');
+        if (!rafId) {
+          rafId = requestAnimationFrame(animateCursor);
+        }
+      });
+
+      document.addEventListener('mouseleave', () => {
+        document.body.classList.remove('cursor-visible');
+      });
+
+      document.addEventListener('mousedown', () => {
+        document.body.classList.add('cursor-down');
+      });
+
+      document.addEventListener('mouseup', () => {
+        document.body.classList.remove('cursor-down');
+      });
+
+      document.querySelectorAll('a, button, input').forEach((el) => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+    }
   </script>
 </body>
 </html>
