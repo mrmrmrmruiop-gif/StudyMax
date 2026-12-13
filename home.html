@@ -119,7 +119,6 @@
         return;
       }
 
-      // Note: External sites may block iframe embedding via X-Frame-Options/CSP headers
       const targetUrl = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
       statusText.textContent = `Sent to #browser: ${targetUrl}`;
       openInWorkspace(targetUrl);
