@@ -11,10 +11,10 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>StudyMax - Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
   <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
   <style>
     * {
@@ -226,9 +226,11 @@
       e.preventDefault();
       const q = document.getElementById('q').value.trim();
       if (!q) return;
-      const mode = localStorage.getItem("gx");
-      const path = mode === 'fast' ? "fast/proxy.html" : mode === 'uv' ? 'proxy.html' : "uv2/proxy.html";
-      location.href = path + '#' + encodeURIComponent(q);
+      if (/^https?:\/\//i.test(q)) {
+        window.open(q, '_blank', 'noopener,noreferrer');
+      } else {
+        location.href = 'apps.html#' + encodeURIComponent(q);
+      }
     });
 
     window.addEventListener('message', e => {
