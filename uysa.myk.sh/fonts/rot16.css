@@ -1,6 +1,6 @@
 @font-face {
   font-family: XyloraRot16;
-  src: url("/fonts/rot16.ttf") format("truetype");
+  src: url("rot16.ttf") format("truetype");
   font-display: block;
 }
 .rot16-label, .rot16-placeholder::placeholder {
