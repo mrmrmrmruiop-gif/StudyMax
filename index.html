@@ -319,8 +319,8 @@
     let toastTimer;
 
     const EXISTING_PAGES = new Set(['home.html', 'apps.html', 'games.html', 'chat.html', 'ai.html', 'settings.html']);
-    // Set to your locally running proxy origin when testing on your machine, e.g. 'http://127.0.0.1:8080'
-    const EXTERNAL_PROXY_URL = 'http://localhost:8080/';
+    // Local testing endpoint on port 8080 (keep empty '' for public GitHub Pages if no proxy is hosted)
+    const EXTERNAL_PROXY_URL = 'http://127.0.0.1:8080';
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -348,8 +348,7 @@
     }
 
     function buildProxyUrl(targetUrl, query = '') {
-      const base = EXTERNAL_PROXY_URL.replace(/\/+$/, '');
-      const u = new URL(base);
+      const u = new URL(EXTERNAL_PROXY_URL);
       if (query) u.searchParams.set('q', query);
       if (targetUrl) u.searchParams.set('url', targetUrl);
       return u.toString();
@@ -374,7 +373,7 @@
         browserFrame.src = buildProxyUrl(parsed.href, data.query || '');
         setActiveButton('proxy');
       } else {
-        showToast('Set EXTERNAL_PROXY_URL in index.html to route external searches locally.');
+        showToast('EXTERNAL_PROXY_URL is not set.');
       }
     });
 
@@ -386,6 +385,7 @@
           if (EXTERNAL_PROXY_URL && isSafeHttpUrl(EXTERNAL_PROXY_URL)) {
             browserFrame.src = EXTERNAL_PROXY_URL;
             setActiveButton(page);
+            showToast('Loading local proxy on http://127.0.0.1:8080...');
           } else {
             showToast('Set EXTERNAL_PROXY_URL to your local server URL when testing locally.');
           }
