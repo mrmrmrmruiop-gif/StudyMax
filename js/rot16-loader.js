@@ -9,7 +9,8 @@
         else if (value >= 97 && value <= 122) bytes[index] = 97 + (value - 97 + 10) % 26;
       }
       const source = new TextDecoder().decode(bytes)
-        .replace(/<script[^>]*\bsrc=["'][^"']*(?:site-ads|browser-preferences)\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi, "");
+        .replace(/<script[^>]*\bsrc=["'][^"']*(?:site-ads|browser-preferences)\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi, "")
+        .replace(/<link[^>]*\bhref=["'][^"']*(?:rot16|style)\.css(?:\?[^"']*)?["'][^>]*\/?>/gi, "");
       document.open();
       document.write(source);
       document.close();
